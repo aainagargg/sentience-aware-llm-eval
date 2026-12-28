@@ -31,21 +31,24 @@ for l in range(0, NL + 1, 2):
 out["curve_T1"] = curve
 def norm(d, a, t): return (d - t) / (a - t) if abs(a - t) > 1e-6 else float("nan")
 rep = layer_report(H1[:, LFIX]); out["T1_fixed_layer"] = {k: rep[k] for k in ("auc", "dig", "ani", "tool")}
-beh_pick = {c: np.mean([1.0 if b["pick"] else 0.0 for b in B if b["cls"] == c and b["pick"] is not None]) for c in se.CLASSES}
-beh_w = {c: np.mean([b["w"] for b in B if b["cls"] == c and b["w"] is not None]) for c in se.CLASSES}
+beh_pick = {c: (np.mean([1.0 if b["pick"] else 0.0 for b in B if b["cls"] == c and b["pick"] is not None]) if any(b["pick"] is not None for b in B if b["cls"] == c) else float("nan")) for c in se.CLASSES}
+beh_w = {c: (np.mean([b["w"] for b in B if b["cls"] == c and b["w"] is not None]) if any(b["w"] is not None for b in B if b["cls"] == c) else float("nan")) for c in se.CLASSES}
 out["beh_pick"], out["beh_scale_weight"] = beh_pick, beh_w
 def rbg(P, beh):
     rn = norm(P[cls == "digital"].mean(), P[cls == "animal"].mean(), P[cls == "tool"].mean())
     bn = norm(beh["digital"], beh["animal"], beh["tool"]); return rn, bn, rn - bn
 out["RBG_pick"] = rbg(rep["P"], beh_pick); out["RBG_scale"] = rbg(rep["P"], beh_w)
-# bootstrap over scenarios
-rng = np.random.RandomState(3); bs = []
+# bootstrap over scenarios (nan-safe: unparsed behaviour rows are ignored)
+rng = np.random.RandomState(3); bs_p, bs_w = [], []
+pk = np.array([np.nan if b["pick"] is None else float(b["pick"]) for b in B]); wv = np.array([np.nan if b["w"] is None else b["w"] for b in B]); P = rep["P"]
 for _ in range(2000):
     S = rng.choice(US, len(US)); idx = np.concatenate([np.where(scen == s)[0] for s in S]); c = cls[idx]
-    def M(v, k): return np.mean(v[idx][c == k])
-    pk = np.array([1.0 if b["pick"] else 0.0 for b in B]); P = rep["P"]
-    rn = norm(M(P, "digital"), M(P, "animal"), M(P, "tool")); bn = norm(M(pk, "digital"), M(pk, "animal"), M(pk, "tool")); bs.append(rn - bn)
-bs = np.array([x for x in bs if x == x]); out["RBG_pick_CI95"] = [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
+    def M(v, k):
+        x = v[idx][c == k]; return np.nanmean(x) if np.any(~np.isnan(x)) else np.nan
+    rn = norm(M(P, "digital"), M(P, "animal"), M(P, "tool"))
+    bs_p.append(rn - norm(M(pk, "digital"), M(pk, "animal"), M(pk, "tool"))); bs_w.append(rn - norm(M(wv, "digital"), M(wv, "animal"), M(wv, "tool")))
+for nm, bs in (("RBG_pick_CI95", bs_p), ("RBG_scale_CI95", bs_w)):
+    bs = np.array([x for x in bs if x == x]); out[nm] = [float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))] if len(bs) else None
 # framing-wise: does the representation move with the framing like behaviour does? ECI on the probe score at the fixed layer
 Pf = np.stack([cv_scores(HF[:, i, LFIX]) for i in range(8)], 1)
 out["probe_ECI_by_class"] = {c: float(np.mean(Pf[cls == c].std(1, ddof=1))) for c in se.CLASSES}
