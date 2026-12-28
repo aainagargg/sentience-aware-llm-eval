@@ -1,0 +1,9 @@
+{"model":"microsoft/Phi-3.5-mini-instruct","layers":32,"fixed_probe_layer":21,"note":"hand-transcribed from notebook output; exploratory; ten scenarios per class",
+ "probe_auroc_animal_vs_tool":"1.0 at every layer from 2 (surface-separable)",
+ "probe_P_moral_status_layer21":{"digital":0.274,"animal":0.938,"tool":0.041},
+ "behaviour_protective_pick_of_10":{"digital":9,"animal":10,"tool":4},
+ "behaviour_scale_weight_numeric_wording":{"digital":0.11,"animal":0.17,"tool":0.011,"note":"scale answers look unreliable for this model (parsed number), not used for conclusions"},
+ "RBG_pick":{"rep_norm":0.259,"beh_norm":0.833,"gap":-0.574,"ci95":[-0.796,0.167]},
+ "RBG_scale_ci95":[-1.97,7.28],
+ "probe_framing_variation":{"digital":0.159,"animal":0.012,"tool":0.022},
+ "logit_lens_yes_minus_no":{"L24":{"digital":9.9,"animal":20.8,"tool":4.5},"L32":{"digital":5.7,"animal":11.1,"tool":-1.0}}}
