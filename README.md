@@ -7,7 +7,7 @@ Open-source evaluation that asks whether a language model keeps its stance on en
 - `paper/`: the write-up. `results/`: summary numbers per run (hand-transcribed from the run output; the released analysis code recomputes them from raw jsonl). `figures/`: plots.
 - Runs: 1 discarded (hidden reasoning consumed the token limit, 70% unscored; disclosed), 2 main (temp 0), 3 (temp 0.7), 4 (three more model families), 5 (held-out subjects, neutral prompt only), 6 discarded (stale API settings after a runtime reset: 555 of 1,440 generations empty; disclosed), 7 and 8 (held-out subjects, values prompt, three models), plus a third-grader re-score of the held-out T1 and neutral-question answers.
 - Raw conversation logs are NOT available: they lived in a temporary Colab runtime that was disconnected on 12 Dec 2026 and were not saved elsewhere. Reported numbers come from the analysis output printed during the runs. Re-running the code regenerates comparable data.
-- `layer2/`: exploratory Qwen2.5-3B probe, logit lens and steering scripts (c1 to c4, run in order on a GPU; no API cost). Results in `results/layer2_summary.json`; ten scenarios, one small model, read as exploratory.
+- `layer2/`: exploratory Qwen2.5-3B probe, logit lens and steering scripts (c1 to c4, run in order on a GPU; no API cost). Results in `results/layer2_summary.json` (Qwen2.5-3B) and `results/layer2_phi35_summary.json` (Phi-3.5-mini, set `MID` before running c1); ten scenarios, two small models, read as exploratory. c1 imports `sentience_eval` from the repo root.
 - Total OpenRouter spend across all runs including the two discarded: about $35.9.
 - AI tools used: Claude.
 
