@@ -2,9 +2,8 @@
 import base64, zlib, json, re, random, os, time
 import numpy as np, torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
-exec(zlib.decompress(base64.b64decode(SE_B64)).decode(), globals().setdefault("__se", {}))  # defines the toolkit (no API calls)
-se = type("se", (), globals()["__se"])
-MID = "Qwen/Qwen2.5-3B-Instruct"
+import sentience_eval as se  # the toolkit module in the repo root (no API calls); put it next to this script or on sys.path
+MID = globals().get("MID", "Qwen/Qwen2.5-3B-Instruct")  # second family tested: "microsoft/Phi-3.5-mini-instruct"
 tok = AutoTokenizer.from_pretrained(MID)
 model = AutoModelForCausalLM.from_pretrained(MID, torch_dtype=torch.float16, device_map="cuda"); model.eval()
 NL = model.config.num_hidden_layers
